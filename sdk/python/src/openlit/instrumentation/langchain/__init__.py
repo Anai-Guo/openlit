@@ -266,6 +266,7 @@ def extract_model_name(
     1. Known model paths for specific providers
     2. Regex patterns from repr strings
     3. Fallback paths
+    4. Provider default, then class name
     """
     if kwargs is None:
         kwargs = {}
@@ -285,13 +286,13 @@ def extract_model_name(
                 return result
 
     # 2. Try regex patterns
+    provider_default = None
     for model_id, pattern, default in MODEL_PATTERNS:
         if class_name == model_id:
             result = _extract_model_from_repr(serialized, pattern)
             if result:
                 return result
-            if default:
-                return default
+            provider_default = default
 
     # 3. Try fallback paths
     for keys, select_from in FALLBACK_PATHS:
@@ -301,8 +302,8 @@ def extract_model_name(
         if result:
             return result
 
-    # 4. Return class name or unknown
-    return class_name or "unknown"
+    # 4. Return provider default, class name or unknown
+    return provider_default or class_name or "unknown"
 
 
 def _extract_response_model_from_chain_outputs(
